@@ -1,11 +1,13 @@
-
+from functools import cache
 ## https://adventofcode.com/2025/day/7
 
-grid=[list(line.strip("\n")) for line in open('sample.txt') ]
+grid=[list(line.strip("\n")) for line in open('input.txt') ]
 
 
 height=len(grid)
-weight=len(grid[0])
+width=len(grid[0])
+
+beam_path=[[0 for i in range(width)] for _ in range(height)]
 
 init_beam=grid[0].index('S')
 
@@ -26,5 +28,18 @@ def split_beam(grid):
         beam=set(new_beam)
     return splits  
 
+@cache
+def path(row,col):
+
+    if row>=height:
+        return 1
+    if col<0 or col>=width:
+        return 0
+    if grid[row][col]=='^':
+        return path(row,col-1)+path(row,col+1)
+
+    return path(row+1,col)
+
 print(split_beam(grid))
+print(path(0,init_beam))
 
